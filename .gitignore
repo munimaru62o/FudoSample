@@ -74,3 +74,10 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# The Fudo plugin, assembled from FudoEngine by Tools/sync_deps.py, and the script's git cache
+Plugins/Fudo/
+.deps/
+
+# Python cache
+__pycache__/

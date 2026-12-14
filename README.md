@@ -1,1 +1,38 @@
 # FudoSample
+
+A sample Unreal Engine 5.9 project that uses the Fudo plugin from [FudoEngine](https://github.com/munimaru62o/FudoEngine).
+
+## Requirements
+
+- Unreal Engine 5.9 and Visual Studio with the C++ game development workload
+- Python 3.8+ and git
+- Git LFS (assets such as `.uasset` and `.umap` are stored with it)
+
+## Setup
+
+The Fudo plugin is not committed to this repository.
+`Tools/sync_deps.py` assembles it into `Plugins/Fudo/` from the FudoEngine commit pinned in `fudo-deps.lock.json`.
+
+```
+python Tools/sync_deps.py
+```
+
+Then generate the project files and build, as for any C++ project.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `python Tools/sync_deps.py` | Copy the commit in the lock file (the first run resolves `ref` in `fudo-deps.json` and writes the lock) |
+| `python Tools/sync_deps.py --update` | Move the lock to the latest commit of `ref`, then copy |
+| `python Tools/sync_deps.py --check` | Check that `Plugins/Fudo/` matches the lock (no network, exit 1 if not, including while it is linked) |
+| `python Tools/sync_deps.py --local FudoEngine=../FudoEngine` | Copy from a local working copy of FudoEngine (the lock is not changed) |
+| `python Tools/sync_deps.py --link FudoEngine=../FudoEngine` | Link `Plugins/Fudo/` to a local working copy with junctions (Windows) |
+
+To work on the plugin itself, use `--link`:
+the files opened from this project are then the files of the FudoEngine working copy, and a change can be built right away.
+Do not edit a copied `Plugins/Fudo/`: the next sync replaces it.
+
+The script only deletes what it made itself: a `Plugins/Fudo/` copy with its `.fudo-sync.json`,
+and the junctions and files that `--link` put into the FudoEngine working copy (recorded in `.deps/linked-files.json`).
+If anything else is in their place, it stops with an error instead of deleting it.
