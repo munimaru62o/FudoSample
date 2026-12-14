@@ -388,15 +388,26 @@ def link_to_local(name, dep, source):
         links.append((source_path, destination))
     check_root_replaceable(name, root)
 
-    for source_path, destination in links:
-        remove_path(destination)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        if source_path.is_dir():
-            make_junction(destination, source_path)
-        else:
-            shutil.copy2(source_path, destination)
-            linked_files[str(destination)] = hash_file(destination)
-    save_linked_files(linked_files)
+    # A file copied in this run is only known as this script's once the records are saved.
+    # If the run stops before that, the files copied in it are removed again,
+    # so the next run does not find unrecorded files that it refuses to replace.
+    copied = []
+    try:
+        for source_path, destination in links:
+            remove_path(destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source_path.is_dir():
+                make_junction(destination, source_path)
+            else:
+                copied.append(destination)
+                shutil.copy2(source_path, destination)
+                linked_files[str(destination)] = hash_file(destination)
+        save_linked_files(linked_files)
+    except BaseException:
+        for destination in copied:
+            if os.path.lexists(destination) and not is_link(destination):
+                destination.unlink()
+        raise
 
     remove_path(root)
     root.parent.mkdir(parents=True, exist_ok=True)
