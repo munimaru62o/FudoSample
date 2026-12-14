@@ -17,6 +17,10 @@ In link mode, the root folder is a junction to the plugin folder of the working 
 so a file opened from the Unreal project is the working copy's file, and a change can be built right away.
 The folders that the other mappings put into the plugin are junctions inside the working copy,
 which the working copy has to ignore (they are not committed there).
+--check fails while a root is linked, because a working copy is not the locked commit.
+
+The script only deletes what it made itself: a root with its marker, and the junctions and files that --link put in.
+Anything else in their place stops it with an error.
 
 Requires Python 3.8+ and git.
 """
@@ -42,6 +46,13 @@ MARKER_NAME = ".fudo-sync.json"
 
 # Folders that the editor builds into a root folder. They are not part of the dependency, so they are not hashed.
 GENERATED_DIRS = {"Binaries", "Intermediate"}
+
+# The files that --link copied into working copies, with their hashes:
+# only those are replaced by a later --link, never a file that someone else put there or changed
+LINKED_FILES_PATH = CACHE_DIR / "linked-files.json"
+
+# The prefix that Windows puts in front of a junction's target
+EXTENDED_PATH_PREFIX = "\\\\?\\"
 
 # Windows: the attribute of junctions and symbolic links (stat.FILE_ATTRIBUTE_REPARSE_POINT, defined here for older Pythons)
 REPARSE_POINT_ATTRIBUTE = 0x400
@@ -151,9 +162,59 @@ def remove_path(path):
 def make_junction(link, target):
     if os.name != "nt":
         raise SyncError("--link uses junctions, which are only available on Windows")
-    result = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], capture_output=True, text=True)
-    if result.returncode != 0:
-        raise SyncError(f"could not create a junction {link} -> {target}: {result.stdout.strip()} {result.stderr.strip()}")
+    # Created directly with the Windows API, not with cmd's mklink:
+    # cmd would treat characters such as & in a path as its own syntax
+    import _winapi
+
+    try:
+        _winapi.CreateJunction(str(target), str(link))
+    except OSError as error:
+        raise SyncError(f"could not create a junction {link} -> {target}: {error}")
+
+
+def get_link_target(path):
+    """The path that a junction or symbolic link points to, or None if it cannot be read."""
+    try:
+        target = os.readlink(path)
+    except OSError:
+        return None
+    return target[len(EXTENDED_PATH_PREFIX) :] if target.startswith(EXTENDED_PATH_PREFIX) else target
+
+
+def is_same_path(a, b):
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def hash_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_linked_files():
+    if not LINKED_FILES_PATH.is_file():
+        return {}
+    with LINKED_FILES_PATH.open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save_linked_files(linked_files):
+    CACHE_DIR.mkdir(exist_ok=True)
+    with LINKED_FILES_PATH.open("w", encoding="utf-8", newline="\n") as file:
+        json.dump(linked_files, file, indent=2, sort_keys=True)
+        file.write("\n")
+
+
+def check_root_replaceable(name, root):
+    """Raises unless the root folder is missing, a link, or a copy made by this script (which has a marker).
+
+    Anything else in its place was not made by this script, so it is not deleted.
+    """
+    if is_link(root) or not os.path.lexists(root):
+        return
+    if not (root / MARKER_NAME).is_file():
+        raise SyncError(
+            f"{name}: {root} was not made by this script (it has no {MARKER_NAME}), so it is not replaced. "
+            "Move or delete it, then run the command again"
+        )
 
 
 def hash_tree(root):
@@ -220,10 +281,6 @@ def list_files(repository):
     return [path for path in output.split("\0") if path != "" and (repository / path).is_file()]
 
 
-def is_tracked(repository, path):
-    return run_git(["ls-files", "--", path.relative_to(repository).as_posix()], repository).strip() != ""
-
-
 # --- Assembling ---
 
 
@@ -249,8 +306,11 @@ def assemble(name, dep, source, marker):
             raise SyncError(f'{name}: "{source_path}" has no files in {source}')
         copies.update(selected)
 
+    check_root_replaceable(name, root)
     remove_path(root)
     root.mkdir(parents=True)
+    # A marker first, so a copy that stops halfway is still known as this script's and can be replaced next time
+    (root / MARKER_NAME).write_text('{"mode": "incomplete"}\n', encoding="utf-8")
     for path, destination in copies.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / path, destination)
@@ -299,7 +359,12 @@ def link_to_local(name, dep, source):
     if not plugin.is_dir():
         raise SyncError(f"{name}: {plugin} is not a folder")
 
+    # Only what this script made before is replaced in the working copy:
+    # a junction to the same source folder, or a file that it copied and that nobody changed since.
+    # Everything is checked first, so a refusal leaves the working copy and the root as they were.
+    linked_files = load_linked_files()
     optional = set(dep.get("optional", []))
+    links = []
     for mapping in dep["mappings"]:
         if mapping["to"] == "":
             continue
@@ -309,15 +374,29 @@ def link_to_local(name, dep, source):
                 continue
             raise SyncError(f"{name}: {source_path} does not exist")
         destination = plugin / mapping["to"]
-        # The working copy's own files are never replaced: only the folders and files that this script puts in
-        if not is_link(destination) and destination.exists() and is_tracked(source, destination):
-            raise SyncError(f"{name}: {destination} is tracked by git in {source}, so it is not replaced")
+        if is_link(destination):
+            is_owned = source_path.is_dir() and is_same_path(get_link_target(destination) or "", source_path)
+        elif os.path.lexists(destination):
+            is_owned = source_path.is_file() and destination.is_file() and linked_files.get(str(destination)) == hash_file(destination)
+        else:
+            is_owned = True
+        if not is_owned:
+            raise SyncError(
+                f"{name}: {destination} was not made by this script (or was changed), so it is not replaced. "
+                "Move or delete it, then run the command again"
+            )
+        links.append((source_path, destination))
+    check_root_replaceable(name, root)
+
+    for source_path, destination in links:
         remove_path(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
         if source_path.is_dir():
             make_junction(destination, source_path)
         else:
             shutil.copy2(source_path, destination)
+            linked_files[str(destination)] = hash_file(destination)
+    save_linked_files(linked_files)
 
     remove_path(root)
     root.parent.mkdir(parents=True, exist_ok=True)
@@ -329,14 +408,9 @@ def check(name, dep, lock):
     """Returns whether the root folder matches the lock, and prints why if not."""
     root = get_root(name, dep)
     if is_link(root):
-        try:
-            target = os.readlink(root)
-            # Windows reports a junction's target with the extended-length prefix
-            target = target[len("\\\\?\\") :] if target.startswith("\\\\?\\") else target
-        except OSError:
-            target = "a local working copy"
-        print(f"{name}: linked to {target} (not compared with the lock)")
-        return True
+        target = get_link_target(root) or "a local working copy"
+        print(f"{name}: linked to {target}, so it cannot match the lock. Run Tools/sync_deps.py to copy the locked commit")
+        return False
     marker_path = root / MARKER_NAME
     if not marker_path.is_file():
         print(f"{name}: {dep['root']} is not synced. Run Tools/sync_deps.py")
