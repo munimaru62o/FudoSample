@@ -2,6 +2,10 @@
 
 A sample Unreal Engine 5.9 project that uses the Fudo plugin from [FudoEngine](https://github.com/munimaru62o/FudoEngine).
 
+It is a project for developing and checking the plugin, not a game to ship.
+It uses the plugin's debug module (FudoDebug), which is left out of shipping builds:
+a Shipping build works without the debug views, which also checks that the plugin works without that module.
+
 ## Requirements
 
 - Unreal Engine 5.9 and Visual Studio with the C++ game development workload
