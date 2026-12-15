@@ -1,4 +1,4 @@
-# FudoSample
+# FudoSampleUnreal
 
 A sample Unreal Engine 5.9 project that uses the Fudo plugin from [FudoEngine](https://github.com/munimaru62o/FudoEngine),
 a real-time simulation engine for water, wind, heat and terrain.
@@ -24,7 +24,7 @@ The Fudo plugin is not committed to this repository.
 python Tools/sync_deps.py
 ```
 
-Then generate the project files and build, as for any C++ project.
+Then generate the project files from `FudoSample.uproject` and build, as for any C++ project.
 
 ## Trying it
 
