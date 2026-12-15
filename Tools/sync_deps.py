@@ -217,6 +217,26 @@ def check_root_replaceable(name, root):
         )
 
 
+def remove_root(name, root):
+    """Removes the root folder: a link by itself, or a copy made by this script (see check_root_replaceable).
+
+    The marker of a copy is removed last. A removal can stop halfway, e.g. at a .dll that the running editor has loaded,
+    and what is left must still be known as this script's, so that running the command again can finish it.
+    """
+    try:
+        if not is_link(root) and os.path.lexists(root):
+            with os.scandir(root) as entries:
+                for entry in entries:
+                    if entry.name != MARKER_NAME:
+                        remove_path(entry.path)
+        remove_path(root)
+    except OSError as error:
+        raise SyncError(
+            f"{name}: could not remove {root}: {error}\n"
+            "A file in it may be in use. Close the Unreal editor (and anything else that uses the folder), then run the command again"
+        )
+
+
 def hash_tree(root):
     """A hash of every file under root (paths and contents), except the marker and the editor's build outputs."""
     digest = hashlib.sha256()
@@ -307,7 +327,7 @@ def assemble(name, dep, source, marker):
         copies.update(selected)
 
     check_root_replaceable(name, root)
-    remove_path(root)
+    remove_root(name, root)
     root.mkdir(parents=True)
     # A marker first, so a copy that stops halfway is still known as this script's and can be replaced next time
     (root / MARKER_NAME).write_text('{"mode": "incomplete"}\n', encoding="utf-8")
@@ -409,7 +429,7 @@ def link_to_local(name, dep, source):
                 destination.unlink()
         raise
 
-    remove_path(root)
+    remove_root(name, root)
     root.parent.mkdir(parents=True, exist_ok=True)
     make_junction(root, plugin)
     print(f"{name}: linked {dep['root']} to {plugin}")
