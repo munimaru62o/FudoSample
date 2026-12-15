@@ -217,11 +217,17 @@ def check_root_replaceable(name, root):
         )
 
 
+def write_incomplete_marker(root):
+    """Marks a folder as this script's while it is not a complete copy, so it can be replaced next time."""
+    (root / MARKER_NAME).write_text('{"mode": "incomplete"}\n', encoding="utf-8")
+
+
 def remove_root(name, root):
     """Removes the root folder: a link by itself, or a copy made by this script (see check_root_replaceable).
 
     The marker of a copy is removed last. A removal can stop halfway, e.g. at a .dll that the running editor has loaded,
     and what is left must still be known as this script's, so that running the command again can finish it.
+    If only the empty folder itself cannot be removed (e.g. it is the current folder of a terminal), the marker is put back.
     """
     try:
         if not is_link(root) and os.path.lexists(root):
@@ -231,9 +237,11 @@ def remove_root(name, root):
                         remove_path(entry.path)
         remove_path(root)
     except OSError as error:
+        if not is_link(root) and root.is_dir() and not (root / MARKER_NAME).is_file():
+            write_incomplete_marker(root)
         raise SyncError(
             f"{name}: could not remove {root}: {error}\n"
-            "A file in it may be in use. Close the Unreal editor (and anything else that uses the folder), then run the command again"
+            "A file in it may be in use. Close the Unreal editor and anything else that uses the folder (e.g. a terminal opened in it), then run the command again"
         )
 
 
@@ -330,7 +338,7 @@ def assemble(name, dep, source, marker):
     remove_root(name, root)
     root.mkdir(parents=True)
     # A marker first, so a copy that stops halfway is still known as this script's and can be replaced next time
-    (root / MARKER_NAME).write_text('{"mode": "incomplete"}\n', encoding="utf-8")
+    write_incomplete_marker(root)
     for path, destination in copies.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / path, destination)
