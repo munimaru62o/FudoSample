@@ -6,6 +6,7 @@
 #include "Components/InputComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
+#include "FudoGridLibrary.h"
 #include "FudoWorldSubsystem.h"
 #include "InputCoreTypes.h"
 
@@ -25,10 +26,11 @@ void AFudoSamplePlayerController::Tick(float DeltaSeconds)
     FIntVector cellBefore;
     if (subsystem != nullptr && TraceView(*subsystem, hitCell, cellBefore))
     {
-        const double halfCell = subsystem->GetCellSize() / 2.0;
+        const FFudoGridSpace space = subsystem->GetTerrainSpace();
+        const double halfCell = UFudoGridLibrary::GetCellSize(space) / 2.0;
         // Slightly larger than the cell, so the outline is not hidden inside the cube of the terrain view
         constexpr double OutlineScale = 1.02;
-        DrawDebugBox(GetWorld(), subsystem->CellToLocation(hitCell), FVector(halfCell * OutlineScale), FColor::Yellow);
+        DrawDebugBox(GetWorld(), UFudoGridLibrary::CellToLocation(space, hitCell), FVector(halfCell * OutlineScale), FColor::Yellow);
     }
 #endif
 }

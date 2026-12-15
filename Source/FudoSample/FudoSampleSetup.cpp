@@ -5,6 +5,7 @@
 
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
+#include "FudoGridLibrary.h"
 #include "FudoWorldSubsystem.h"
 
 // The Fudo plugin's debug module is left out of shipping builds
@@ -57,7 +58,7 @@ void AFudoSampleSetup::BeginPlay()
     const FBox box = FBox::BuildAABB(FillBox->GetComponentLocation(), FillBox->GetScaledBoxExtent());
     FIntVector min;
     FIntVector max;
-    if (!subsystem->BoxToCells(box, min, max))
+    if (!UFudoGridLibrary::BoxToCells(subsystem->GetTerrainSpace(), box, min, max))
     {
         UE_LOG(LogFudoSample, Warning, TEXT("%s: the box is thinner than a cell on an axis, so no cell is filled"), *GetName());
         return;
