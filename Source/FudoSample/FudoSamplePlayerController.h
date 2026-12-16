@@ -8,13 +8,13 @@
 
 #include "FudoSamplePlayerController.generated.h"
 
-class UFudoWorldSubsystem;
+class UFudoTerrain;
 
 /**
  * @class AFudoSamplePlayerController
  * @brief Edits the Fudo terrain where the camera looks: the left mouse button digs, the right one places a material.
  *
- * The cell is picked with UFudoWorldSubsystem::TraceTerrain, along the view up to TraceDistance.
+ * The cell is picked with UFudoTerrain::Trace, along the view up to TraceDistance.
  * Digging empties the first filled cell, and placing fills the cell in front of it.
  * Outside shipping builds, the picked cell is outlined every frame.
  */
@@ -36,11 +36,11 @@ class FUDOSAMPLE_API AFudoSamplePlayerController : public APlayerController
     void Dig();
     void Place();
 
-    /** The subsystem of this controller's world, or null if there is no Fudo world. */
-    UFudoWorldSubsystem* FindFudoWorld() const;
+    /** The terrain of this controller's world, or null if there is no Fudo world. */
+    UFudoTerrain* FindTerrain() const;
 
     /** Picks the cell the camera looks at. Returns false if no filled cell is within TraceDistance. */
-    bool TraceView(const UFudoWorldSubsystem& subsystem, FIntVector& outHitCell, FIntVector& outCellBefore) const;
+    bool TraceView(const UFudoTerrain& terrain, FIntVector& outHitCell, FIntVector& outCellBefore) const;
 
   private:
     /** How far from the camera cells can be picked, in centimeters. */
