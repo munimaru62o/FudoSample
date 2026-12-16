@@ -34,11 +34,9 @@ void AFudoSampleWaterSetup::BeginPlay()
     Super::BeginPlay();
 
 #if !UE_BUILD_SHIPPING
-    if (bShowDebugViews)
-    {
-        UFudoDebugSubsystem::SetShowTerrain(true);
-        UFudoDebugSubsystem::SetShowWater(true);
-    }
+    // Set even when false, since the editor keeps the values of the last play
+    UFudoDebugSubsystem::SetShowTerrain(bShowDebugViews);
+    UFudoDebugSubsystem::SetShowWater(bShowDebugViews);
 #endif
 
     // The Fudo world is created before the actors begin play, with the water in this actor's box
