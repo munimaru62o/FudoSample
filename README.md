@@ -3,7 +3,7 @@
 A sample Unreal Engine 5.9 project that uses the Fudo plugin from [FudoEngine](https://github.com/munimaru62o/FudoEngine),
 a real-time simulation engine for water, wind, heat and terrain.
 
-> **Status: early development.** Only editing the terrain works so far. See FudoEngine for what is planned.
+> **Status: early development.** Editing the terrain and water flowing on it work so far. See FudoEngine for what is planned.
 
 It is a project for developing and checking the plugin, not a game to ship.
 It uses the plugin's debug module (FudoDebug), which is left out of shipping builds:
@@ -35,6 +35,10 @@ Open `L_FudoSandbox` (the default level) and press Play. The terrain cells are s
 | WASD and mouse | Fly and look around |
 | Left click | Dig the outlined cell |
 | Right click | Place stone on the face you look at |
+| F (hold) | Add water where you look, in a level with a water area (`AFudoWaterArea`) |
+
+To watch the water, open `L_FudoWater` and press Play.
+Its `AFudoSampleWaterSetup` builds the terrain, fills a pool, and opens the dam of the pool after 5 seconds.
 
 ## Commands
 

@@ -12,10 +12,11 @@ class UFudoTerrain;
 
 /**
  * @class AFudoSamplePlayerController
- * @brief Edits the Fudo terrain where the camera looks: the left mouse button digs, the right one places a material.
+ * @brief Edits the Fudo world where the camera looks: the left mouse button digs, the right one places a material, and F adds water.
  *
  * The cell is picked with UFudoTerrain::Trace, along the view up to TraceDistance.
  * Digging empties the first filled cell, and placing fills the cell in front of it.
+ * Water is added on the column of the first filled cell while F is held, if the level has water there.
  * Outside shipping builds, the picked cell is outlined every frame.
  */
 UCLASS()
@@ -36,6 +37,9 @@ class FUDOSAMPLE_API AFudoSamplePlayerController : public APlayerController
     void Dig();
     void Place();
 
+    /** Adds the water of one frame where the camera looks. */
+    void AddWater(float deltaSeconds);
+
     /** The terrain of this controller's world, or null if there is no Fudo world. */
     UFudoTerrain* FindTerrain() const;
 
@@ -50,4 +54,8 @@ class FUDOSAMPLE_API AFudoSamplePlayerController : public APlayerController
     /** The material that the right mouse button places: an ID in the materials table (1 is stone in the sample's table). */
     UPROPERTY(EditAnywhere, Category = "Fudo", meta = (ClampMin = "0", ClampMax = "65535"))
     int32 PlaceMaterialId = 1;
+
+    /** How much water is added while F is held, in cubic meters per second. */
+    UPROPERTY(EditAnywhere, Category = "Fudo", meta = (ClampMin = "0"))
+    float AddedCubicMetersPerSecond = 5.0f;
 };
