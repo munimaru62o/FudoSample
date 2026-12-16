@@ -6,6 +6,7 @@
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
 #include "FudoGridLibrary.h"
+#include "FudoTerrain.h"
 #include "FudoWorldSubsystem.h"
 
 // The Fudo plugin's debug module is left out of shipping builds
@@ -43,8 +44,9 @@ void AFudoSampleSetup::BeginPlay()
 #endif
 
     // The Fudo world is created before the actors begin play
-    UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();
-    if (subsystem == nullptr || !subsystem->HasFudoWorld())
+    const UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();
+    UFudoTerrain* terrain = subsystem != nullptr ? subsystem->GetTerrain() : nullptr;
+    if (terrain == nullptr)
     {
         UE_LOG(LogFudoSample, Warning, TEXT("%s: there is no Fudo world to fill"), *GetName());
         return;
@@ -58,10 +60,10 @@ void AFudoSampleSetup::BeginPlay()
     const FBox box = FBox::BuildAABB(FillBox->GetComponentLocation(), FillBox->GetScaledBoxExtent());
     FIntVector min;
     FIntVector max;
-    if (!UFudoGridLibrary::BoxToCells(subsystem->GetTerrainSpace(), box, min, max))
+    if (!UFudoGridLibrary::BoxToCells(terrain->GetSpace(), box, min, max))
     {
         UE_LOG(LogFudoSample, Warning, TEXT("%s: the box is thinner than a cell on an axis, so no cell is filled"), *GetName());
         return;
     }
-    subsystem->EnqueueFillBox(min, max, FillMaterialId);
+    terrain->EnqueueFillBox(min, max, FillMaterialId);
 }

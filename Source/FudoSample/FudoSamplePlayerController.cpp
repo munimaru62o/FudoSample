@@ -7,6 +7,7 @@
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "FudoGridLibrary.h"
+#include "FudoTerrain.h"
 #include "FudoWorldSubsystem.h"
 #include "InputCoreTypes.h"
 
@@ -21,12 +22,12 @@ void AFudoSamplePlayerController::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
 
 #if ENABLE_DRAW_DEBUG
-    const UFudoWorldSubsystem* subsystem = FindFudoWorld();
+    const UFudoTerrain* terrain = FindTerrain();
     FIntVector hitCell;
     FIntVector cellBefore;
-    if (subsystem != nullptr && TraceView(*subsystem, hitCell, cellBefore))
+    if (terrain != nullptr && TraceView(*terrain, hitCell, cellBefore))
     {
-        const FFudoGridSpace space = subsystem->GetTerrainSpace();
+        const FFudoGridSpace space = terrain->GetSpace();
         const double halfCell = UFudoGridLibrary::GetCellSize(space) / 2.0;
         // Slightly larger than the cell, so the outline is not hidden inside the cube of the terrain view
         constexpr double OutlineScale = 1.02;
@@ -46,37 +47,37 @@ void AFudoSamplePlayerController::SetupInputComponent()
 
 void AFudoSamplePlayerController::Dig()
 {
-    UFudoWorldSubsystem* subsystem = FindFudoWorld();
+    UFudoTerrain* terrain = FindTerrain();
     FIntVector hitCell;
     FIntVector cellBefore;
-    if (subsystem != nullptr && TraceView(*subsystem, hitCell, cellBefore))
+    if (terrain != nullptr && TraceView(*terrain, hitCell, cellBefore))
     {
-        subsystem->EnqueueSetMaterial(hitCell, UFudoWorldSubsystem::EmptyMaterialId);
+        terrain->EnqueueSetMaterial(hitCell, UFudoTerrain::EmptyMaterialId);
     }
 }
 
 void AFudoSamplePlayerController::Place()
 {
-    UFudoWorldSubsystem* subsystem = FindFudoWorld();
+    UFudoTerrain* terrain = FindTerrain();
     FIntVector hitCell;
     FIntVector cellBefore;
     // The cell before is the hit cell itself when the camera is inside a filled cell, and then nothing is placed
-    if (subsystem != nullptr && TraceView(*subsystem, hitCell, cellBefore) && cellBefore != hitCell)
+    if (terrain != nullptr && TraceView(*terrain, hitCell, cellBefore) && cellBefore != hitCell)
     {
-        subsystem->EnqueueSetMaterial(cellBefore, PlaceMaterialId);
+        terrain->EnqueueSetMaterial(cellBefore, PlaceMaterialId);
     }
 }
 
-UFudoWorldSubsystem* AFudoSamplePlayerController::FindFudoWorld() const
+UFudoTerrain* AFudoSamplePlayerController::FindTerrain() const
 {
-    UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();
-    return subsystem != nullptr && subsystem->HasFudoWorld() ? subsystem : nullptr;
+    const UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();
+    return subsystem != nullptr ? subsystem->GetTerrain() : nullptr;
 }
 
-bool AFudoSamplePlayerController::TraceView(const UFudoWorldSubsystem& subsystem, FIntVector& outHitCell, FIntVector& outCellBefore) const
+bool AFudoSamplePlayerController::TraceView(const UFudoTerrain& terrain, FIntVector& outHitCell, FIntVector& outCellBefore) const
 {
     FVector location;
     FRotator rotation;
     GetPlayerViewPoint(location, rotation);
-    return subsystem.TraceTerrain(location, location + rotation.Vector() * TraceDistance, outHitCell, outCellBefore);
+    return terrain.Trace(location, location + rotation.Vector() * TraceDistance, outHitCell, outCellBefore);
 }
