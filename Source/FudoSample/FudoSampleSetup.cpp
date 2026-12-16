@@ -6,15 +6,14 @@
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
 #include "FudoGridLibrary.h"
+#include "FudoSampleLog.h"
 #include "FudoTerrain.h"
 #include "FudoWorldSubsystem.h"
 
 // The Fudo plugin's debug module is left out of shipping builds
 #if !UE_BUILD_SHIPPING
-    #include "FudoDebugTerrainSubsystem.h"
+    #include "FudoDebugSubsystem.h"
 #endif
-
-DEFINE_LOG_CATEGORY_STATIC(LogFudoSample, Log, All);
 
 namespace
 {
@@ -37,10 +36,9 @@ void AFudoSampleSetup::BeginPlay()
     Super::BeginPlay();
 
 #if !UE_BUILD_SHIPPING
-    if (bShowTerrain)
-    {
-        UFudoDebugTerrainSubsystem::SetShowTerrain(true);
-    }
+    // Set even when false, since the editor keeps the values of the last play
+    UFudoDebugSubsystem::SetShowTerrain(bShowTerrain);
+    UFudoDebugSubsystem::SetShowWater(bShowWater);
 #endif
 
     // The Fudo world is created before the actors begin play

@@ -8,18 +8,24 @@
 #include "Engine/World.h"
 #include "FudoGridLibrary.h"
 #include "FudoTerrain.h"
+#include "FudoWater.h"
 #include "FudoWorldSubsystem.h"
 #include "InputCoreTypes.h"
 
 AFudoSamplePlayerController::AFudoSamplePlayerController()
 {
-    // Ticks only to outline the picked cell
+    // Ticks to add water while the key is held, and to outline the picked cell
     PrimaryActorTick.bCanEverTick = true;
 }
 
 void AFudoSamplePlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (IsInputKeyDown(EKeys::F))
+    {
+        AddWater(DeltaSeconds);
+    }
 
 #if ENABLE_DRAW_DEBUG
     const UFudoTerrain* terrain = FindTerrain();
@@ -65,6 +71,26 @@ void AFudoSamplePlayerController::Place()
     if (terrain != nullptr && TraceView(*terrain, hitCell, cellBefore) && cellBefore != hitCell)
     {
         terrain->EnqueueSetMaterial(cellBefore, PlaceMaterialId);
+    }
+}
+
+void AFudoSamplePlayerController::AddWater(float deltaSeconds)
+{
+    const UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();
+    UFudoWater* water = subsystem != nullptr ? subsystem->GetWater() : nullptr;
+    const UFudoTerrain* terrain = FindTerrain();
+    const float volume = AddedCubicMetersPerSecond * deltaSeconds;
+    FIntVector hitCell;
+    FIntVector cellBefore;
+    if (water == nullptr || terrain == nullptr || volume <= 0.0f || !TraceView(*terrain, hitCell, cellBefore))
+    {
+        return;
+    }
+    const FVector location = UFudoGridLibrary::CellToLocation(terrain->GetSpace(), hitCell);
+    // Checked first, since adding water outside the area would log an error in every frame
+    if (water->IsInArea(location))
+    {
+        water->EnqueueAdd(location, volume);
     }
 }
 
