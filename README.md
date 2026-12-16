@@ -40,6 +40,11 @@ Open `L_FudoSandbox` (the default level) and press Play. The terrain cells are s
 To watch the water, open `L_FudoWater` and press Play.
 Its `AFudoSampleWaterSetup` builds the terrain, fills a pool, and opens the dam of the pool after 5 seconds.
 
+To watch water flow along an ordinary level, open `L_FudoCapture`, press Play, and hold F.
+Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrain when play begins.
+Its `AFudoSampleDebugViewSetup` shows the captured cells and the water.
+To see only the water on the landscape, turn off `Show Terrain` on that actor.
+
 ## Commands
 
 | Command | What it does |

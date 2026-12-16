@@ -81,3 +81,6 @@ Plugins/Fudo/
 
 # Python cache
 __pycache__/
+
+# The address of the MCP server of the local editor, written by the editor
+/.mcp.json
