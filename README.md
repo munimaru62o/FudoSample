@@ -41,7 +41,9 @@ To watch the water, open `L_FudoWater` and press Play.
 Its `AFudoSampleWaterSetup` builds the terrain, fills a pool, and opens the dam of the pool after 5 seconds.
 
 To watch water flow along an ordinary level, open `L_FudoCapture`, press Play, and hold F.
-Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrain when play begins.
+Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrain.
+The terrain is baked by its `AFudoBakedTerrain` into `L_FudoCapture_FudoTerrain`, so the level is not captured when play begins.
+After changing the level, press Bake on the `AFudoBakedTerrain` and save the level and the asset.
 
 Each of these levels has an `AFudoSampleDebugViewSetup`, which chooses the debug views that are shown when play begins.
 For example, turn off `Show Terrain` on it in `L_FudoCapture` to see only the water on the landscape.
