@@ -45,6 +45,10 @@ Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrai
 The terrain is baked by its `AFudoBakedTerrain` into `L_FudoCapture_FudoTerrain`, so the level is not captured when play begins.
 After changing the level, press Bake on the `AFudoBakedTerrain` and save the level and the asset.
 
+Both water levels have an `AFudoSampleWaterSurface`, which draws the water as a surface with the material `M_FudoSampleWater`.
+It reads the surface texture of the water (level, depth and velocity of each column): fast water turns white.
+The look is not tuned yet.
+
 Each of these levels has an `AFudoSampleDebugViewSetup`, which chooses the debug views that are shown when play begins.
 For example, turn off `Show Terrain` on it in `L_FudoCapture` to see only the water on the landscape.
 
