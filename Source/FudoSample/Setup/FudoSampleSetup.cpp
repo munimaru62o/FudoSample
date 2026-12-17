@@ -1,7 +1,7 @@
 // Copyright (c) 2026 munimaru62o
 // See the LICENSE file for the license terms.
 
-#include "FudoSampleSetup.h"
+#include "Setup/FudoSampleSetup.h"
 
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
@@ -9,11 +9,6 @@
 #include "Grid/FudoGridLibrary.h"
 #include "World/FudoTerrain.h"
 #include "World/FudoWorldSubsystem.h"
-
-// The Fudo plugin's debug module is left out of shipping builds
-#if !UE_BUILD_SHIPPING
-    #include "FudoDebugSubsystem.h"
-#endif
 
 namespace
 {
@@ -34,12 +29,6 @@ AFudoSampleSetup::AFudoSampleSetup()
 void AFudoSampleSetup::BeginPlay()
 {
     Super::BeginPlay();
-
-#if !UE_BUILD_SHIPPING
-    // Set even when false, since the editor keeps the values of the last play
-    UFudoDebugSubsystem::SetShowTerrain(bShowTerrain);
-    UFudoDebugSubsystem::SetShowWater(bShowWater);
-#endif
 
     // The Fudo world is created before the actors begin play
     const UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();

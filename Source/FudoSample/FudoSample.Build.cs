@@ -11,6 +11,9 @@ public class FudoSample : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
+		// Files in a subfolder include the headers of this module from its root, e.g. "Setup/FudoSampleSetup.h"
+		PrivateIncludePaths.Add(ModuleDirectory);
+
 		PrivateDependencyModuleNames.Add("FudoRuntime");
 		// FudoDebug is left out of shipping builds, so the code that uses it is also left out there (UE_BUILD_SHIPPING)
 		if (Target.Configuration != UnrealTargetConfiguration.Shipping)

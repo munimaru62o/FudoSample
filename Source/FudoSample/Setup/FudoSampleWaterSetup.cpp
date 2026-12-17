@@ -1,7 +1,7 @@
 // Copyright (c) 2026 munimaru62o
 // See the LICENSE file for the license terms.
 
-#include "FudoSampleWaterSetup.h"
+#include "Setup/FudoSampleWaterSetup.h"
 
 #include "Engine/World.h"
 #include "FudoSampleLog.h"
@@ -10,11 +10,6 @@
 #include "World/FudoTerrain.h"
 #include "World/FudoWater.h"
 #include "World/FudoWorldSubsystem.h"
-
-// The Fudo plugin's debug module is left out of shipping builds
-#if !UE_BUILD_SHIPPING
-    #include "FudoDebugSubsystem.h"
-#endif
 
 namespace
 {
@@ -32,12 +27,6 @@ const FIntVector MinLayoutSize(16, 16, 8);
 void AFudoSampleWaterSetup::BeginPlay()
 {
     Super::BeginPlay();
-
-#if !UE_BUILD_SHIPPING
-    // Set even when false, since the editor keeps the values of the last play
-    UFudoDebugSubsystem::SetShowTerrain(bShowDebugViews);
-    UFudoDebugSubsystem::SetShowWater(bShowDebugViews);
-#endif
 
     // The Fudo world is created before the actors begin play, with the water in this actor's box
     const UFudoWorldSubsystem* subsystem = GetWorld()->GetSubsystem<UFudoWorldSubsystem>();

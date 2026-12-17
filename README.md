@@ -42,8 +42,9 @@ Its `AFudoSampleWaterSetup` builds the terrain, fills a pool, and opens the dam 
 
 To watch water flow along an ordinary level, open `L_FudoCapture`, press Play, and hold F.
 Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrain when play begins.
-Its `AFudoSampleDebugViewSetup` shows the captured cells and the water.
-To see only the water on the landscape, turn off `Show Terrain` on that actor.
+
+Each of these levels has an `AFudoSampleDebugViewSetup`, which chooses the debug views that are shown when play begins.
+For example, turn off `Show Terrain` on it in `L_FudoCapture` to see only the water on the landscape.
 
 ## Commands
 
