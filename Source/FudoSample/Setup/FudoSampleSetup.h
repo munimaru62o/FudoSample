@@ -37,12 +37,4 @@ class FUDOSAMPLE_API AFudoSampleSetup : public AActor
     /** The material to fill the box with: an ID in the materials table (1 is stone in the sample's table). */
     UPROPERTY(EditAnywhere, Category = "Fudo", meta = (ClampMin = "0", ClampMax = "65535"))
     int32 FillMaterialId = 1;
-
-    /** Whether to show the terrain as cubes (UFudoDebugSubsystem::SetShowTerrain). It does nothing in a shipping build. */
-    UPROPERTY(EditAnywhere, Category = "Fudo")
-    bool bShowTerrain = true;
-
-    /** Whether to show the water as blue boxes (UFudoDebugSubsystem::SetShowWater). It does nothing in a shipping build. */
-    UPROPERTY(EditAnywhere, Category = "Fudo")
-    bool bShowWater = true;
 };

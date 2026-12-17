@@ -12,8 +12,9 @@
  * @class AFudoSampleDebugViewSetup
  * @brief Turns the debug views of Fudo on or off when play begins, and nothing else.
  *
- * Place one in a level that has no other setup actor, e.g. one whose terrain is captured by an AFudoCaptureArea.
- * Where it is placed does not matter. It does nothing in a shipping build.
+ * Place one in each level that should choose what is shown. Where it is placed does not matter.
+ * Without one, the debug views stay as they were, which is off when the game or the editor starts.
+ * It does nothing in a shipping build.
  */
 UCLASS()
 class FUDOSAMPLE_API AFudoSampleDebugViewSetup : public AInfo

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 munimaru62o
 // See the LICENSE file for the license terms.
 
-#include "FudoSamplePlayerController.h"
+#include "Game/FudoSamplePlayerController.h"
 
 #include "Components/InputComponent.h"
 #include "DrawDebugHelpers.h"

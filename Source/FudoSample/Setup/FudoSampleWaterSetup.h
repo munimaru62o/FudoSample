@@ -61,10 +61,6 @@ class FUDOSAMPLE_API AFudoSampleWaterSetup : public AFudoWaterArea
     UPROPERTY(EditAnywhere, Category = "Fudo", meta = (ClampMin = "0", Units = "Seconds"))
     float DamOpenSeconds = 5.0f;
 
-    /** Whether to show the terrain and the water (UFudoDebugSubsystem). It does nothing in a shipping build. */
-    UPROPERTY(EditAnywhere, Category = "Fudo")
-    bool bShowDebugViews = true;
-
     /** The first terrain cell in the box. Set when play begins. */
     FIntVector FirstCell = FIntVector::ZeroValue;
 

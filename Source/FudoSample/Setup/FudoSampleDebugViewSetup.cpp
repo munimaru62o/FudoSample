@@ -1,7 +1,7 @@
 // Copyright (c) 2026 munimaru62o
 // See the LICENSE file for the license terms.
 
-#include "FudoSampleDebugViewSetup.h"
+#include "Setup/FudoSampleDebugViewSetup.h"
 
 // The Fudo plugin's debug module is left out of shipping builds
 #if !UE_BUILD_SHIPPING
