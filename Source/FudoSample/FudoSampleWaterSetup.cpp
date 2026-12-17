@@ -4,12 +4,12 @@
 #include "FudoSampleWaterSetup.h"
 
 #include "Engine/World.h"
-#include "FudoGridLibrary.h"
 #include "FudoSampleLog.h"
-#include "FudoTerrain.h"
-#include "FudoWater.h"
-#include "FudoWorldSubsystem.h"
+#include "Grid/FudoGridLibrary.h"
 #include "TimerManager.h"
+#include "World/FudoTerrain.h"
+#include "World/FudoWater.h"
+#include "World/FudoWorldSubsystem.h"
 
 // The Fudo plugin's debug module is left out of shipping builds
 #if !UE_BUILD_SHIPPING

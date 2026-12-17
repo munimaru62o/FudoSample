@@ -3,8 +3,8 @@
 
 #pragma once
 
+#include "Areas/FudoWaterArea.h"
 #include "CoreMinimal.h"
-#include "FudoWaterArea.h"
 
 #include "FudoSampleWaterSetup.generated.h"
 
