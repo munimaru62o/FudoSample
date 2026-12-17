@@ -15,6 +15,8 @@ public class FudoSample : ModuleRules
 		PrivateIncludePaths.Add(ModuleDirectory);
 
 		PrivateDependencyModuleNames.Add("FudoRuntime");
+		// For the mesh of the water surface (Game/FudoSampleWaterSurface.cpp)
+		PrivateDependencyModuleNames.Add("ProceduralMeshComponent");
 		// FudoDebug is left out of shipping builds, so the code that uses it is also left out there (UE_BUILD_SHIPPING)
 		if (Target.Configuration != UnrealTargetConfiguration.Shipping)
 		{
