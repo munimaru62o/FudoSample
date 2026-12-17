@@ -72,8 +72,9 @@ void AFudoSampleWaterSurface::BeginPlay()
     // --- Vertices ---
     // One for each column (or every few columns), at its center, where the texture has its value
     const FIntPoint columnCounts(texture->GetSizeX(), texture->GetSizeY());
-    const int32 stride = FMath::DivideAndRoundUp(FMath::Max(columnCounts.X, columnCounts.Y), MaxVerticesPerSide);
-    const FIntPoint vertexCounts(FMath::DivideAndRoundUp(columnCounts.X, stride), FMath::DivideAndRoundUp(columnCounts.Y, stride));
+    // Each axis has its own stride, so a long and narrow area keeps its vertices across the narrow side
+    const FIntPoint strides(FMath::DivideAndRoundUp(columnCounts.X, MaxVerticesPerSide), FMath::DivideAndRoundUp(columnCounts.Y, MaxVerticesPerSide));
+    const FIntPoint vertexCounts(FMath::DivideAndRoundUp(columnCounts.X, strides.X), FMath::DivideAndRoundUp(columnCounts.Y, strides.Y));
     const FVector2D columnSize = bounds.GetSize() / FVector2D(columnCounts);
     TArray<FVector> vertices;
     TArray<FVector> normals;
@@ -82,7 +83,7 @@ void AFudoSampleWaterSurface::BeginPlay()
     {
         for (int32 x = 0; x < vertexCounts.X; ++x)
         {
-            const FVector2D column(x * stride + 0.5, y * stride + 0.5);
+            const FVector2D column(x * strides.X + 0.5, y * strides.Y + 0.5);
             vertices.Emplace(bounds.Min + column * columnSize - bounds.GetCenter(), 0.0);
             normals.Add(FVector::UpVector);
             uvs.Add(column / FVector2D(columnCounts));
