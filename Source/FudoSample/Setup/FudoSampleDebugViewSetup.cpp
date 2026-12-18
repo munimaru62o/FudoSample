@@ -16,5 +16,6 @@ void AFudoSampleDebugViewSetup::BeginPlay()
     // Set even when false, since the editor keeps the values of the last play
     UFudoDebugSubsystem::SetShowTerrain(bShowTerrain);
     UFudoDebugSubsystem::SetShowWater(bShowWater);
+    UFudoDebugSubsystem::SetShowWind(bShowWind);
 #endif
 }
