@@ -46,7 +46,7 @@ The terrain is baked by its `AFudoBakedTerrain` into `L_FudoCapture_FudoTerrain`
 After changing the level, press Bake on the `AFudoBakedTerrain` and save the level and the asset.
 
 Both water levels have an `AFudoSampleWaterSurface`, which draws the water as a surface with the material `M_FudoSampleWater`.
-It reads the surface texture of the water (level, depth and velocity of each column): fast water turns white.
+It reads the water (level, depth and velocity of each column) through the plugin's `UFudoWaterParametersComponent` and `FudoWater.ush`: fast water turns white.
 The look is not tuned yet.
 
 Each of these levels has an `AFudoSampleDebugViewSetup`, which chooses the debug views that are shown when play begins.

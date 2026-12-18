@@ -9,18 +9,20 @@
 #include "FudoSampleWaterSurface.generated.h"
 
 class UBoxComponent;
-class UMaterialInterface;
+class UFudoWaterParametersComponent;
 class UProceduralMeshComponent;
 
 /**
  * @class AFudoSampleWaterSurface
- * @brief Draws the water of the level as a surface, with a material that reads the surface texture of UFudoWater.
+ * @brief Draws the water of the level as a surface, with a material that reads the water through UFudoWaterParametersComponent.
  *
  * Place one in a level with an AFudoWaterArea. Where it is placed does not matter:
  * when play begins, it moves to the area of the water and makes a flat mesh over it, with one vertex for each column.
- * The material lifts each vertex to the water level, hides where it is dry, and shows how fast the water flows.
+ * The material (M_FudoSampleWater) lifts each vertex to the water level, hides where it is dry, and shows how fast the water flows,
+ * with the functions of /Plugin/Fudo/FudoWater.ush.
  *
- * This is how a game draws the water itself: Fudo only gives the texture (UFudoWater::GetSurfaceTexture).
+ * This is how a game draws the water itself: Fudo only gives the water to the material (UFudoWaterParametersComponent),
+ * and the mesh and how the water looks are the game's.
  */
 UCLASS()
 class FUDOSAMPLE_API AFudoSampleWaterSurface : public AActor
@@ -42,13 +44,10 @@ class FUDOSAMPLE_API AFudoSampleWaterSurface : public AActor
     UPROPERTY(VisibleAnywhere, Category = "Fudo")
     TObjectPtr<UBoxComponent> DrawBounds;
 
+    /** The mesh of the surface. Its material is set on it (M_FudoSampleWater by default). */
     UPROPERTY(VisibleAnywhere, Category = "Fudo")
     TObjectPtr<UProceduralMeshComponent> Surface;
 
-    /**
-     * The material of the surface. It gets the surface texture as its texture parameter SurfaceTexture,
-     * and the width of a column (cm) as its scalar parameter ColumnSize.
-     */
-    UPROPERTY(EditAnywhere, Category = "Fudo")
-    TObjectPtr<UMaterialInterface> Material;
+    UPROPERTY(VisibleAnywhere, Category = "Fudo")
+    TObjectPtr<UFudoWaterParametersComponent> WaterParameters;
 };

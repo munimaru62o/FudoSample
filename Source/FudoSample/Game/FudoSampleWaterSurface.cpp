@@ -7,20 +7,15 @@
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "FudoSampleLog.h"
-#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
+#include "Rendering/FudoWaterParametersComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/FudoWater.h"
 #include "World/FudoWorldSubsystem.h"
 
 namespace
 {
-/** The texture parameter of the material that gets the surface texture. */
-const FName SurfaceTextureParameterName(TEXT("SurfaceTexture"));
-
-/** The scalar parameter of the material that gets the width of a column (cm), for the slope of the water between columns. */
-const FName ColumnSizeParameterName(TEXT("ColumnSize"));
-
 /**
  * How far above and below the place of the mesh the water level can be drawn (cm): 1 km.
  * Far more than the levels of the sample. A larger box only makes it harder for the engine to skip drawing the surface.
@@ -45,9 +40,10 @@ AFudoSampleWaterSurface::AFudoSampleWaterSurface()
     Surface->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Surface->SetCastShadow(false);
     Surface->bUseAttachParentBound = true;
-
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> material(TEXT("/Game/Materials/M_FudoSampleWater.M_FudoSampleWater"));
-    Material = material.Object;
+    Surface->SetMaterial(0, material.Object);
+
+    WaterParameters = CreateDefaultSubobject<UFudoWaterParametersComponent>(TEXT("WaterParameters"));
 }
 
 void AFudoSampleWaterSurface::BeginPlay()
@@ -70,7 +66,7 @@ void AFudoSampleWaterSurface::BeginPlay()
     DrawBounds->SetBoxExtent(FVector(bounds.GetExtent(), MaxLevelDistance));
 
     // --- Vertices ---
-    // One for each column (or every few columns), at its center, where the texture has its value
+    // One for each column (or every few columns), at its center, where the texture has the values of the column itself
     const FIntPoint columnCounts(texture->GetSizeX(), texture->GetSizeY());
     // Each axis has its own stride, so a long and narrow area keeps its vertices across the narrow side
     const FIntPoint strides(FMath::DivideAndRoundUp(columnCounts.X, MaxVerticesPerSide), FMath::DivideAndRoundUp(columnCounts.Y, MaxVerticesPerSide));
@@ -78,7 +74,6 @@ void AFudoSampleWaterSurface::BeginPlay()
     const FVector2D columnSize = bounds.GetSize() / FVector2D(columnCounts);
     TArray<FVector> vertices;
     TArray<FVector> normals;
-    TArray<FVector2D> uvs;
     for (int32 y = 0; y < vertexCounts.Y; ++y)
     {
         for (int32 x = 0; x < vertexCounts.X; ++x)
@@ -86,7 +81,6 @@ void AFudoSampleWaterSurface::BeginPlay()
             const FVector2D column(x * strides.X + 0.5, y * strides.Y + 0.5);
             vertices.Emplace(bounds.Min + column * columnSize - bounds.GetCenter(), 0.0);
             normals.Add(FVector::UpVector);
-            uvs.Add(column / FVector2D(columnCounts));
         }
     }
 
@@ -103,12 +97,14 @@ void AFudoSampleWaterSurface::BeginPlay()
             triangles.Append({ corner, nextY, nextX, nextX, nextY, nextY + 1 });
         }
     }
+    // No UVs: the material finds where it is in the water from the world position
     constexpr bool CreatesCollision = false;
-    Surface->CreateMeshSection_LinearColor(0, vertices, triangles, normals, uvs, {}, {}, CreatesCollision);
+    Surface->CreateMeshSection_LinearColor(0, vertices, triangles, normals, {}, {}, {}, CreatesCollision);
 
     // --- Material ---
-    UMaterialInstanceDynamic* materialInstance = UMaterialInstanceDynamic::Create(Material, this);
-    materialInstance->SetTextureParameterValue(SurfaceTextureParameterName, texture);
-    materialInstance->SetScalarParameterValue(ColumnSizeParameterName, static_cast<float>(columnSize.X));
-    Surface->SetMaterial(0, materialInstance);
+    // The mesh has its material slot only now, after the components began play
+    if (WaterParameters->UpdateMaterials() == 0)
+    {
+        UE_LOG(LogFudoSample, Warning, TEXT("%s: the material of the surface does not read the water (FudoWaterSurface)"), *GetName());
+    }
 }
