@@ -45,7 +45,14 @@ Its `AFudoCaptureArea` turns the landscape and the meshes in its box into terrai
 The terrain is baked by its `AFudoBakedTerrain` into `L_FudoCapture_FudoTerrain`, so the level is not captured when play begins.
 After changing the level, press Bake on the `AFudoBakedTerrain` and save the level and the asset.
 
-Both water levels have an `AFudoSampleWaterSurface`, which draws the water as a surface with the material `M_FudoSampleWater`.
+To watch things float, open `L_FudoBuoyancy` and press Play.
+Its pool, walls and rocks are ordinary static meshes, turned into terrain by an `AFudoCaptureArea` when play begins,
+so the floating things collide with them while the water flows along the terrain.
+An `AFudoSamplePool` fills the pool, and an `AFudoSampleDam` opens the gate of the dam after 5 seconds: it empties its terrain cells and removes its mesh.
+Boxes and a log float with the plugin's `UFudoBuoyancyComponent`, each with its own `Buoyancy`:
+one sinks, and the others float at different heights and are carried away when the dam opens.
+
+The water levels have an `AFudoSampleWaterSurface`, which draws the water as a surface with the material `M_FudoSampleWater`.
 It reads the water (level, depth and velocity of each column) through the plugin's `UFudoWaterParametersComponent` and `FudoWater.ush`: fast water turns white.
 The look is not tuned yet.
 
