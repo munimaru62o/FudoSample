@@ -32,4 +32,8 @@ class FUDOSAMPLE_API AFudoSampleDebugViewSetup : public AInfo
     /** Whether to show the water as blue boxes (UFudoDebugSubsystem::SetShowWater). */
     UPROPERTY(EditAnywhere, Category = "Fudo")
     bool bShowWater = true;
+
+    /** Whether to show the wind as arrows colored by speed (UFudoDebugSubsystem::SetShowWind). */
+    UPROPERTY(EditAnywhere, Category = "Fudo")
+    bool bShowWind = false;
 };
